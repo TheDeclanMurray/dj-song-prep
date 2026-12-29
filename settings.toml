@@ -1,0 +1,40 @@
+# DJ Auto Cues - user settings
+# Every value here is explained in docs/CUE-SPEC.md. Edit by hand; the tool validates
+# these on load and refuses to run on an out-of-range value rather than guessing.
+# This file is gitignored: it is yours to tune and may encode personal preferences.
+
+# --- cue timing and placement ---
+lead_in_bars = 0          # bars before a section to place its memory cue (hot cues stay on the start)
+match_hot_cues = true     # also drop memory cues at the hot-cue spots (needed for rekordbox's countdown)
+max_memory_cues = 10      # most memory cues per track (confirm the real limit in Milestone 0)
+overwrite_existing = false # false = only fill empty pads; true = replace existing cues
+phrase_bars = 8           # phrase length used for snapping section starts
+min_breakdown_bars = 8    # shortest stripped stretch that counts as a breakdown
+min_confidence = 0.6      # below this, leave the cue slot empty (tuned in Milestone 3)
+
+# --- section labels (text shown in rekordbox) ---
+[labels]
+start = "START"
+break1 = "BREAK 1"
+build1 = "BUILD 1"
+drop1 = "DROP 1"
+break2 = "BREAK 2"
+build2 = "BUILD 2"
+drop2 = "DROP 2"
+break3 = "BREAK 3"
+build3 = "BUILD 3"
+drop3 = "DROP 3"
+outro = "OUTRO"
+
+# --- hot-cue colours as [red, green, blue], 0-255 ---
+# Green/blue/red are confirmed from rekordbox 7 exports. Yellow, pink and purple are
+# placeholders to replace with real exported values in Milestone 0 (see docs/TODO.md).
+[colors]
+start = [40, 226, 20]     # green  (confirmed)
+break1 = [48, 90, 255]    # blue   (confirmed)
+build1 = [255, 235, 0]    # yellow (TO CONFIRM - placeholder)
+drop1 = [230, 40, 40]     # red    (confirmed)
+break2 = [48, 90, 255]    # blue   (confirmed)
+drop2 = [230, 40, 40]     # red    (confirmed)
+outro = [170, 70, 220]    # purple (TO CONFIRM - placeholder)
+# hot cue G (signature moment) is set by hand; pink [255, 90, 160] is a placeholder

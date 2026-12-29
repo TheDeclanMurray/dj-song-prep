@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DJ_PLAYLISTS Version="1.0.0">
+  <PRODUCT Name="rekordbox" Version="7.0.0" Company="AlphaTheta"/>
+  <COLLECTION Entries="2">
+    <TRACK TrackID="101" Name="Test House Track" Artist="Someone" Kind="AIFF File"
+           Location="file://localhost/Users/declan/Music/test%20house%20track.aiff"
+           AverageBpm="128.00" Tonality="8A">
+      <TEMPO Inizio="0.050" Bpm="128.00" Metro="4/4" Battito="1"/>
+      <POSITION_MARK Name="my memory cue" Type="0" Start="30.050" Num="-1"/>
+      <POSITION_MARK Name="hand cue" Type="0" Start="15.050" Num="3" Red="255" Green="140" Blue="0"/>
+    </TRACK>
+    <TRACK TrackID="102" Name="No Grid Track" Artist="Nobody" Kind="MP3 File"
+           Location="file://localhost/Users/declan/Music/no%20grid.mp3"
+           AverageBpm="0.00">
+    </TRACK>
+  </COLLECTION>
+  <PLAYLISTS>
+    <NODE Type="0" Name="ROOT" Count="1">
+      <NODE Name="All Tracks" Type="1" KeyType="0" Entries="2">
+        <TRACK Key="101"/>
+        <TRACK Key="102"/>
+      </NODE>
+    </NODE>
+  </PLAYLISTS>
+</DJ_PLAYLISTS>

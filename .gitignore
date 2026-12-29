@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- DJ Auto Cues: never commit audio or a real library export ---
+# The XML contains local file paths and your full track list.
+data/
+logs/
+*.log
+
+# Audio
+*.mp3
+*.wav
+*.aif
+*.aiff
+*.flac
+*.m4a

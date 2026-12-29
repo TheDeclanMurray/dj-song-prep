@@ -1,0 +1,17 @@
+# Tooling configuration only. Runtime/dev dependencies live in requirements.txt and user
+# cue settings live in settings.toml; this file configures pytest and ruff.
+
+[tool.pytest.ini_options]
+# Put the repo root on sys.path so tests can import the package as `src.<module>`.
+pythonpath = ["."]
+testpaths = ["src/tests"]
+
+[tool.ruff]
+# Match the project's target interpreter (docs/ARCHITECTURE.md).
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+# A sensible default rule set: pyflakes (F), pycodestyle errors/warnings (E, W),
+# isort (I), and common bug-catching checks (B).
+select = ["E", "W", "F", "I", "B"]

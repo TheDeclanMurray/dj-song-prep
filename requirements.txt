@@ -1,0 +1,16 @@
+# DJ Auto Cues - Python dependencies
+#
+# Milestone 1 (XML round trip) uses only the Python standard library:
+#   - xml.etree.ElementTree for the XML
+#   - tomllib for settings (stdlib in Python 3.11+)
+# so there are no runtime dependencies yet.
+#
+# Milestone 2 adds audio analysis. Uncomment these when that work begins. Note:
+# librosa 1.1.x targets Python 3.13+ (see docs/ARCHITECTURE.md); confirm the version
+# requirement before pinning.
+# librosa>=1.1
+# numpy>=2.0
+
+# --- development / tooling ---
+pytest>=8.0
+ruff>=0.6
