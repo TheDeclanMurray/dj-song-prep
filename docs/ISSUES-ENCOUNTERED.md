@@ -61,3 +61,15 @@ rekordbox start instead of ~1 bar/2 beats later. 48 tests pass.
 ## 2026-12-28 - rekordbox XML has no memory cue colors
 **Problem:** the plan was to match colors across hot cues and memory cues, but the XML has no color for memory cues.
 **Resolution:** memory cues use labels such as `BREAK 2` and `DROP 2`. Hot cues keep their colors.
+
+## 2027-01-01 - Grid fit got stuck on larger tempo changes
+**Problem:** fitting a section that went from 125 to 128 BPM stopped at 126.95, because it only searched 2 BPM either side. Found by running the page on a generated song; the unit tests only tried small errors.
+**Resolution:** it now searches 6 BPM either side, and a new tempo section searches every tempo. Tests cover it.
+
+## 2027-01-01 - Extend loops went off the bar after a grid edit
+**Problem:** the loop points were set when the track opened and didn't follow later grid changes, which gave off-beat joins.
+**Resolution:** the loop points move to the new grid whenever it changes (`realignPlan` in `grid.js`).
+
+## 2027-01-01 - Docker image not built from its own Dockerfile yet
+**Problem:** the cloud session's network blocks Debian's package server, so `apt-get` failed there. The same app and compose file were tested on an Ubuntu base image instead and worked.
+**Next:** confirm with `docker compose up --build` on the Mac.

@@ -108,6 +108,11 @@ class Track:
         cues (list[Cue]): Existing cues already on the track, hot and memory alike.
         rawElement (object | None): The original XML element this track was parsed from,
             kept so attributes the tool does not model are preserved when writing it back.
+        gridEdited (bool): True when `tempoMarkers` was changed by the user, so the writer must
+            replace the source TEMPO elements. False keeps the source grid byte-for-byte.
+        attributes (dict[str, str | None]): TRACK attributes to set on write (tags such as
+            Genre or Rating, in rekordbox's own encoding). They override the source element's
+            values; None removes the attribute.
     """
 
     trackId: str
@@ -117,6 +122,8 @@ class Track:
     tempoMarkers: list[TempoMarker] = field(default_factory=list)
     cues: list[Cue] = field(default_factory=list)
     rawElement: object | None = None
+    gridEdited: bool = False
+    attributes: dict[str, str | None] = field(default_factory=dict)
 
     @property
     def hasBeatgrid(self) -> bool:

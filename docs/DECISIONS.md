@@ -65,3 +65,27 @@ prompt. See ISSUES-ENCOUNTERED.md for the full steps.
 
 ## 2026-12-28 - Build our own instead of using an existing tool
 rekordbox 7's automatic cues and the open-source `djcues` were considered. A custom tool gives control over the layout, labels and rules. `djcues` also writes directly to rekordbox's database. Neither has been tested for this project.
+
+## 2027-01-01 - Add a local web app
+Checking cues by number, then carrying a flash drive to the Mac to hear them, was too slow. The app shows the waveform, grid and cues and plays the track. It should run on the Mac that has rekordbox, so the import file is already in place.
+
+## 2027-01-01 - Docker for the web app (replaces "No Docker")
+Declan's choice. Folders are mounted and paths converted, with music read-only. The command-line tool still runs without Docker.
+
+## 2027-01-01 - Memory cues come first
+They drive the countdown used to time drop swaps and mix-ins, so the page centers on them: each named memory cue starts a colored section, and a counter shows the bars left to the next one. Hot cues can be filled in from them.
+
+## 2027-01-01 - By-hand edits may change or delete existing cues
+The "never change an existing cue" rule still applies to automatic placement. In the app the user does it on purpose, with undo and a way back to rekordbox's version.
+
+## 2027-01-01 - Edited grids start on beat 1
+When a grid marker is edited, `Battito` is written as 1, because the user has just said where the bar starts. Untouched grids are written exactly as they came.
+
+## 2027-01-01 - Quick tags go in Comments
+rekordbox's XML has no My Tag field. `#words` in Comments import fine and can be searched.
+
+## 2027-01-01 - Extended versions are new AIFF files
+The original stays as it is. AIFF holds tags and plays on CDJs. Joins are crossfaded over the 10 ms before the bar line so the kick isn't softened.
+
+## 2027-01-01 - No stem separation
+Free tools only make separate files. Declan needs to drop vocals live, which is what rekordbox's paid plan does.

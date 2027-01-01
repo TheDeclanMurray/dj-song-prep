@@ -1,0 +1,24 @@
+# Runs the prep app at http://localhost:8000. Folder paths come from .env (see .env.example).
+services:
+  app:
+    build: .
+    ports:
+      # 127.0.0.1 means only this computer can reach it.
+      - "127.0.0.1:${PORT:-8000}:8000"
+    volumes:
+      # Your music, read-only: the app can't change these files.
+      - "${MUSIC_DIR:?Copy .env.example to .env and set MUSIC_DIR}:/music:ro"
+      # New extended versions are written here.
+      - "${EXTENDED_DIR:?Copy .env.example to .env and set EXTENDED_DIR}:/extended"
+      # XML exports in, edits and the import file out.
+      - ./data:/data
+      # Mounted so label and color changes only need a page refresh.
+      - ./settings.toml:/app/settings.toml:ro
+    environment:
+      DATA_ROOT: /data
+      MUSIC_ROOT: /music
+      EXTENDED_ROOT: /extended
+      MUSIC_PATH_IN_XML: "${XML_MUSIC_DIR:-${MUSIC_DIR}}"
+      EXTENDED_PATH_IN_XML: "${EXTENDED_DIR}"
+      MP3_OFFSET_MS: "${MP3_OFFSET_MS:-0}"
+    restart: unless-stopped

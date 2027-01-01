@@ -20,7 +20,10 @@ jobs:
         with:
           python-version: "3.13"
 
-      # Install dev tooling (pytest, ruff). Milestone 1 has no runtime dependencies.
+      # The audio tests decode and encode short generated files.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -31,3 +34,7 @@ jobs:
 
       - name: Run tests
         run: pytest -q
+
+      # The browser's grid and cue rules are plain functions, tested with Node's own runner.
+      - name: Run browser logic tests
+        run: node --test "src/tests/js/*.test.js"

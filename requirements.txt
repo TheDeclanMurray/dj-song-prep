@@ -1,16 +1,10 @@
-# DJ Auto Cues - Python dependencies
+# DJ Song Prep - development dependencies.
 #
-# Milestone 1 (XML round trip) uses only the Python standard library:
-#   - xml.etree.ElementTree for the XML
-#   - tomllib for settings (stdlib in Python 3.11+)
-# so there are no runtime dependencies yet.
-#
-# Milestone 2 adds audio analysis. Uncomment these when that work begins. Note:
-# librosa 1.1.x targets Python 3.13+ (see docs/ARCHITECTURE.md); confirm the version
-# requirement before pinning.
-# librosa>=1.1
-# numpy>=2.0
+# The command-line tool (src/main.py) uses only the Python standard library. The web app's
+# packages are in requirements-app.txt, which the Docker image installs on its own.
+-r requirements-app.txt
 
 # --- development / tooling ---
+httpx>=0.27
 pytest>=8.0
 ruff>=0.6

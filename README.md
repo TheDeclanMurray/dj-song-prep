@@ -1,13 +1,39 @@
-# DJ Auto Cues
+# DJ Song Prep
 
-Adds labeled hot cues and memory cues to house tracks for rekordbox.
+Tools for preparing tracks for rekordbox on your own computer. Nothing is uploaded, and your audio files and rekordbox's database are never changed.
 
-rekordbox sets the BPM and beatgrid. This tool reads that grid and the audio, finds the breakdowns, builds, drops and outro, and writes a new XML file to import back into rekordbox. It never edits your audio files or rekordbox's database.
+- **Web app:** see and play a track, place memory and hot cues, fix its beatgrid, tag it, and make an extended version.
+- **Auto cues (command line):** places labeled cues on many tracks at once.
 
-**Status:** Milestone 1 (XML round trip) built and tested against a synthetic fixture; awaiting
-validation on a real rekordbox export.
+## Web app
 
-## How it will be used
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run it on the computer that has rekordbox.
+
+1. Copy `.env.example` to `.env` and set `MUSIC_DIR` and `EXTENDED_DIR`.
+2. Run `docker compose up --build -d`, then open http://localhost:8000.
+3. In rekordbox, choose **File > Export Collection in xml format** and drop that file on the page.
+4. Pick a track and edit it. Changes save on their own.
+5. Press **Export for rekordbox**. It writes `data/export/rekordbox-import.xml`.
+6. In rekordbox's settings, set that file as the Imported Library (once). Then open **rekordbox xml** in the left tree, select the tracks, right-click and choose **Import to Collection**.
+
+Back up your rekordbox library before the first import.
+
+| Key | Does |
+|---|---|
+| Space | Play or pause |
+| Left / Right | Move 1 bar, or 8 with Shift |
+| Up / Down | Previous or next cue |
+| M | Add a memory cue |
+| 1-8 | Jump to hot cue A-H, or set it if empty |
+| C | Metronome |
+| D, T | Put beat 1 here, tap tempo (Beatgrid tab) |
+| Cmd/Ctrl+Z | Undo, or redo with Shift |
+
+Scroll on the large waveform to zoom, and drag it to move. To review the command-line tool's cues, save its output XML in `data/` and pick it at the top left.
+
+## Auto cues (command line)
+
+### How it will be used
 
 1. Import and analyze tracks in rekordbox, then check the beatgrids.
 2. Export the collection: **File > Export Collection in xml format**, with beatgrid information included.
@@ -17,10 +43,10 @@ validation on a real rekordbox export.
 
 Back up your rekordbox library before importing.
 
-## Install and run
+### Install and run
 
-Needs Python 3.11+ (3.13 recommended; see docs/ARCHITECTURE.md). Milestone 1 uses only the
-standard library — the only installs are the test/lint tools.
+Needs Python 3.11+ (3.13 recommended; see docs/ARCHITECTURE.md). This tool uses only the
+standard library. The installs below are for the web app's code and the tests, which also need `ffmpeg`.
 
 ```bash
 python -m venv .venv

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ Song Prep</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<aside>
+  <div class="bar">
+    <select id="library" aria-label="rekordbox export"></select>
+    <label class="button" title="Load a rekordbox XML export">Load XML<input id="xml-file" type="file" accept=".xml" hidden></label>
+  </div>
+  <div class="bar">
+    <input id="search" type="search" placeholder="Search tracks" aria-label="Search tracks">
+    <select id="filter" aria-label="Show">
+      <option value="all">All</option>
+      <option value="pending">Changed</option>
+      <option value="uncued">No memory cues</option>
+      <option value="gridless">No grid</option>
+    </select>
+  </div>
+  <div id="tracks"></div>
+  <div class="bar foot"><button id="export" class="primary">Export for rekordbox</button></div>
+</aside>
+
+<main>
+  <div id="empty" class="empty"></div>
+  <div id="editor" hidden>
+    <header>
+      <div class="title"><h1 id="name"></h1><p id="artist"></p></div>
+      <div class="readout"><b id="bpm"></b><span>BPM</span></div>
+      <div class="readout"><b id="bar"></b><span>Bar . beat</span></div>
+      <div class="readout next"><b id="next-bars"></b><span id="next-name"></span></div>
+    </header>
+    <div id="conflict" class="notice" hidden>
+      <span>This track also changed in rekordbox since you edited it here.</span>
+      <button id="keep-mine">Keep mine</button><button id="use-theirs">Use rekordbox's</button>
+    </div>
+    <canvas id="zoom"></canvas>
+    <canvas id="overview"></canvas>
+    <div class="transport">
+      <button id="play" class="primary">Play</button>
+      <button data-jump="-8">−8 bars</button><button data-jump="-1">−1</button>
+      <button data-jump="1">+1</button><button data-jump="8">+8 bars</button>
+      <label class="check"><input id="click" type="checkbox"> Metronome</label>
+      <label class="check">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      <span class="space"></span>
+      <span id="saved" role="status"></span>
+      <button id="undo">Undo</button><button id="redo">Redo</button>
+      <button id="revert"></button>
+    </div>
+    <nav>
+      <button data-tab="cues">Cues</button><button data-tab="grid">Beatgrid</button>
+      <button data-tab="tags">Tags</button><button data-tab="extend">Extend</button>
+    </nav>
+    <section id="panel"></section>
+  </div>
+</main>
+<div id="toast" role="alert" hidden></div>
+</body>
+</html>

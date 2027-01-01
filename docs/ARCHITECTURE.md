@@ -4,7 +4,12 @@
 # Architecture
 
 ## Summary
-A local Python command-line tool. rekordbox XML goes in, a new XML comes out, and rekordbox imports it. No server, cloud or database.
+Two local tools that share the same XML and beatgrid code. Both take a rekordbox XML export and write a new XML for rekordbox to import. No cloud or database.
+
+- **Command-line tool** (`src/main.py`): places cues on many tracks automatically.
+- **Web app** (`src/web/`): a page on this computer for checking and editing one track at a time. Runs in Docker.
+
+They connect through files: save the command-line tool's output XML in `data/` and open it in the web app to see and adjust its cues.
 
 ## Data flow
 
@@ -35,10 +40,13 @@ library-cued.xml  ->  import in rekordbox
 | Settings | TOML | Easy to edit by hand, supports comments |
 | Tests and linting | `pytest`, `ruff` | Common and fast |
 | Isolation | `venv` | Never install into system Python |
+| Web app | `FastAPI`, plain JavaScript modules, Web Audio | No build step, and exact timing for playback and metronome |
+| Decoding audio | `ffmpeg` | Reads every format rekordbox does. Browsers can't play AIFF or ALAC reliably, so the app plays a WAV copy. |
+| Running the web app | Docker Compose | One command on Mac or Windows, with ffmpeg included |
 
 M4A/AAC files may need `ffmpeg` installed. Confirm this once the file types in the library are known.
 
-**No Docker:** the tool needs the audio paths stored in the XML, which a container would have to remap. It also only runs on one computer.
+**Docker and file paths:** the XML holds paths from the DJ's computer, but the container sees mounted folders. `src/web/paths.py` converts between them using `.env`, and refuses anything outside those folders. The music folder is mounted read-only.
 
 **No cloud or infrastructure code:** nothing is deployed.
 
@@ -56,6 +64,32 @@ M4A/AAC files may need `ffmpeg` installed. Confirm this once the file types in t
 | `src/cues.py` | Apply CUE-SPEC.md to the sections |
 | `src/report.py` | Write the results per track |
 | `src/evaluate.py` | Compare the output with hand-marked cues |
+
+| `src/audio_decode.py` | Read audio through ffmpeg |
+| `src/waveform.py` | Three-band waveform for the page |
+| `src/grid_fit.py` | Measure tempo, beat position and grid drift |
+| `src/extend.py` | Build extended versions: audio, grid and cues |
+| `src/web/app.py` | Web server and API |
+| `src/web/state.py` | The editable part of a track, and its validation |
+| `src/web/library.py` | An export with saved edits on top; writes the import file |
+| `src/web/new_tracks.py` | Add extended versions and dropped songs |
+| `src/web/audio_cache.py` | Decoded audio and measurements kept on disk |
+| `src/web/paths.py` | rekordbox paths to mounted folders and back |
+| `src/web/static/` | The page. `grid.js` and `cues.js` hold the rules, `player.js` sound, `waveview.js` drawing, `session.js` undo and saving, `panels.js` the tool tabs, `app.js` the rest |
+
+`grid.js` follows the same grid rule as `beatgrid.py` (each marker's `Inizio` starts a bar). Change them together.
+
+## Web app data
+
+| Path | Contents |
+|---|---|
+| `data/*.xml` | rekordbox exports. Never changed by the app, except when you load a file with the same name. |
+| `data/edits/` | One JSON file per edited track, named from its audio location, so edits carry over to a new export |
+| `data/export/rekordbox-import.xml` | What rekordbox imports: only changed and new tracks |
+| `data/cache/` | Safe to delete |
+| `EXTENDED_DIR` | Extended versions, as 16-bit AIFF |
+
+Each edit remembers what rekordbox had when it was made. If a newer export matches the edit, it has been imported and is done. If the export changed some other way, the track is marked "Check" and isn't exported until you choose a version.
 
 Genre rules live only in `sections.py`, so pop and hip-hop can be added later without touching the rest.
 
@@ -91,7 +125,8 @@ These are simple rules on purpose, so a wrong cue can be traced and fixed. Consi
 
 ## Safety
 - The source XML is only read. Output goes to a new file, and the tool refuses to use the same path for both.
-- Audio files are only read.
+- Audio files are only read. The only audio the app deletes is an extended version it made, when you remove it.
+- The web app only answers requests from this computer.
 - `master.db` is never opened.
 - One bad track is logged and reported, and the rest continue. The run ends with a failure count.
 
@@ -102,13 +137,14 @@ These are simple rules on purpose, so a wrong cue can be traced and fixed. Consi
 | Import may handle existing cues differently than expected. Reports conflict on whether old memory cues are replaced or kept. | Test first, in milestone 0 |
 | A wrong beatgrid gives wrong cues | Check grids before exporting |
 | Phrases may not count from bar 1, such as after a pickup | Choose the phrase start that best fits the audio changes |
-| Encoding differences can shift MP3 positions slightly | Compare a few MP3s in rekordbox and add an offset only if needed |
+| Encoding differences can shift MP3 positions slightly | Compare a few MP3s in rekordbox and the app before editing MP3 grids. Set `MP3_OFFSET_MS` in `.env` if they differ. |
 | Subtle or minimal house has weak contrast | Leave the slot empty and report it |
 
 ## Testing
 - **Unit:** grid math, snapping, cue rules and XML reading and writing
 - **Integration:** short generated audio with known sections, so no copyrighted music is in the repo
+- **Web app:** real requests and real ffmpeg on generated audio; the page's rules with Node's test runner
 - **Real tracks:** `evaluate.py` against hand-marked cues, run locally only
 
 ## CI
-GitHub Actions runs `ruff` and `pytest` on every push and pull request. Add it with the first code. There is no deploy step.
+GitHub Actions runs `ruff`, `pytest` and the JavaScript tests on every push and pull request. Add it with the first code. There is no deploy step.

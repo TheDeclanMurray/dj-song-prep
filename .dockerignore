@@ -1,0 +1,7 @@
+# Keep the image small, and keep personal data out of it.
+*
+!src
+!settings.toml
+!requirements-app.txt
+src/tests
+**/__pycache__

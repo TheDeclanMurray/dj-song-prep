@@ -290,7 +290,10 @@ def _buildTrackElement(track: Track) -> ElementTree.Element:
     if track.rawElement is not None:
         # Clone so the source tree is never mutated, then swap in the current cues.
         element = copy.deepcopy(track.rawElement)
+        if track.gridEdited:
+            _replaceTempoMarkers(element, track.tempoMarkers)
         _replaceCueMarks(element, track.cues)
+        _applyAttributes(element, track.attributes)
         return element
 
     # No source element: build one from scratch with the modelled fields.
@@ -303,21 +306,80 @@ def _buildTrackElement(track: Track) -> ElementTree.Element:
             "Location": track.location,
         },
     )
+    _applyAttributes(element, track.attributes)
     # Grid anchors first, matching the order rekordbox uses.
     for marker in track.tempoMarkers:
-        ElementTree.SubElement(
-            element,
-            TAG_TEMPO,
-            {
-                "Inizio": _formatPosition(marker.inizio),
-                "Bpm": f"{marker.bpm:.2f}",
-                "Metro": marker.metro,
-                "Battito": str(marker.battito),
-            },
-        )
+        element.append(_buildTempoElement(marker))
     for cue in track.cues:
         element.append(_buildCueElement(cue))
     return element
+
+
+def _applyAttributes(
+    element: ElementTree.Element, attributes: dict[str, str | None]
+) -> None:
+    """
+    Set or remove attributes on a TRACK element.
+
+    Args:
+        element (ElementTree.Element): A <TRACK> element to modify in place.
+        attributes (dict[str, str | None]): Values to set; None removes the attribute.
+
+    Returns:
+        None
+    """
+    for name, value in attributes.items():
+        if value is None:
+            element.attrib.pop(name, None)
+        else:
+            element.set(name, value)
+
+
+def _buildTempoElement(marker: TempoMarker) -> ElementTree.Element:
+    """
+    Build one <TEMPO> element from a TempoMarker.
+
+    Args:
+        marker (TempoMarker): The grid anchor to serialise.
+
+    Returns:
+        ElementTree.Element: The <TEMPO> element, with BPM to 2 decimals as rekordbox writes it.
+    """
+    return ElementTree.Element(
+        TAG_TEMPO,
+        {
+            "Inizio": _formatPosition(marker.inizio),
+            "Bpm": f"{marker.bpm:.2f}",
+            "Metro": marker.metro,
+            "Battito": str(marker.battito),
+        },
+    )
+
+
+def _replaceTempoMarkers(
+    element: ElementTree.Element, tempoMarkers: list[TempoMarker]
+) -> None:
+    """
+    Swap a TRACK element's beatgrid for an edited one.
+
+    Args:
+        element (ElementTree.Element): A <TRACK> element to modify in place.
+        tempoMarkers (list[TempoMarker]): The new grid, in time order. Must be non-empty.
+
+    Returns:
+        None
+
+    Raises:
+        ValueError: If `tempoMarkers` is empty, which would silently erase the grid.
+    """
+    if not tempoMarkers:
+        raise ValueError("refusing to write an edited grid with no tempo markers")
+
+    for tempo in list(element.findall(TAG_TEMPO)):
+        element.remove(tempo)
+    # TEMPO elements come before POSITION_MARKs, matching the order rekordbox uses.
+    for index, marker in enumerate(tempoMarkers):
+        element.insert(index, _buildTempoElement(marker))
 
 
 def _replaceCueMarks(element: ElementTree.Element, cues: list[Cue]) -> None:
